@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mood-Based Music App</title>
+<style>
+/* ======= CSS ======= */
+body {
+    background: url('background.jpg') no-repeat center center fixed;
+    background-size: cover;   /* Makes the background cover the screen */
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+    transition: background 0.5s ease, color 0.5s ease;
+}
+
+.container {
+    background: rgba(255, 255, 255, 0.85); /* semi-transparent for readability */
+    padding: 32px;
+    border-radius: 14px;
+    text-align: center;
+    width: 320px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    transition: background 0.5s ease, color 0.5s ease;
+}
+
+h1 {
+    font-size: 20px;
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    margin: 8px 0;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+select, button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 12px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 16px;
+}
+
+button {
+    background: #2c2c2c;
+    color: white;
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+
+button:hover {
+    background: #444;
+}
+
+.songs-section {
+    margin-top: 20px;
+    display: none;
+}
+
+ul {
+    list-style-type: none;
+    padding-left: 0;
+    margin-top: 10px;
+}
+
+li {
+    margin: 5px 0;
+    text-align: left;
+}
+
+a {
+    display: inline-block;
+    margin-top: 10px;
+    color: #1db954;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* Fade-in animation */
+.fade-in {
+    animation: fadeIn 0.5s ease forwards;
+    opacity: 0;
+}
+
+@keyframes fadeIn {
+    to { opacity: 1; }
+}
+
+/* Light & Dark themes */
+body.light, .container.light {
+    color: #000;
+}
+
+body.dark, .container.dark {
+    color: #f0f0f0;
+}
+
+button.light {
+    background: #2c2c2c;
+    color: white;
+}
+
+button.dark {
+    background: #444;
+    color: #fff;
+}
+</style>
+</head>
+<body class="light">
+
+<div class="container light">
+    <div class="mood-section">
+        <h1>Pick your mood:</h1>
+        <label><input type="radio" name="mood" value="happy"> Happy</label>
+        <label><input type="radio" name="mood" value="tired"> Tired</label>
+        <label><input type="radio" name="mood" value="stressed"> Stressed</label>
+        <label><input type="radio" name="mood" value="calm"> Calm</label>
+        <label><input type="radio" name="mood" value="sad"> Sad</label>
+        <label><input type="radio" name="mood" value="focused"> Focused</label>
+        <button onclick="handleMood()">Continue</button>
+    </div>
+
+    <div class="songs-section">
+        <h1>Your Mood Playlist:</h1>
+        <ul id="songList"></ul>
+        <a id="spotifyLink" target="_blank"></a><br>
+        <button onclick="goBack()">Go Back</button>
+    </div>
+</div>
+
+<script>
+/* ======= JS ======= */
+const moodSongs = {
+    happy: ["Feel It - d4vd", "Happy - Pharrell Williams", "Good Vibes - Chris Janson"],
+    tired: ["505 - Arctic Monkeys", "Night Owl - Galimatias"],
+    stressed: ["I Walk This Earth All By Myself - EKKSTACY", "Weightless - Marconi Union"],
+    calm: ["Sunset Lover - Petit Biscuit", "Cold Little Heart - Michael Kiwanuka"],
+    sad: ["Someone You Loved - Lewis Capaldi", "Fix You - Coldplay"],
+    focused: ["Snowfall - Øneheart", "Time - Hans Zimmer"]
+};
+
+const lightMoods = ["happy", "focused"];
+const darkMoods = ["tired", "stressed", "calm", "sad"];
+
+function handleMood() {
+    const selectedMood = document.querySelector('input[name="mood"]:checked');
+    if (!selectedMood) {
+        alert("Please pick a mood first!");
+        return;
+    }
+    const mood = selectedMood.value;
+    const songs = moodSongs[mood] || [];
+
+    const listContainer = document.getElementById("songList");
+    listContainer.innerHTML = "";
+    songs.forEach(song => {
+        const li = document.createElement("li");
+        li.textContent = song;
+        li.classList.add("fade-in");
+        listContainer.appendChild(li);
+    });
+
+    const spotifyLink = document.getElementById("spotifyLink");
+    const firstSongURL = "https://open.spotify.com/search/" + encodeURIComponent(songs[0] || "");
+    spotifyLink.href = firstSongURL;
+    spotifyLink.textContent = "Open first song on Spotify";
+
+    // Auto-open first song in Spotify
+    if (songs.length > 0) {
+        window.open(firstSongURL, "_blank");
+    }
+
+    // Set theme
+    if (lightMoods.includes(mood)) {
+        document.body.className = "light";
+        document.querySelector(".container").className = "container light";
+    } else if (darkMoods.includes(mood)) {
+        document.body.className = "dark";
+        document.querySelector(".container").className = "container dark";
+    }
+
+    document.querySelector(".mood-section").style.display = "none";
+    document.querySelector(".songs-section").style.display = "block";
+}
+
+function goBack() {
+    document.querySelector(".songs-section").style.display = "none";
+    document.querySelector(".mood-section").style.display = "block";
+}
+</script>
+
+</body>
+</html>
